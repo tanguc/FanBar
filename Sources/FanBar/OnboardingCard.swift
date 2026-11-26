@@ -186,10 +186,12 @@ struct OnboardingCard: View {
 
             featuresCard
 
-            SettingsChrome.settingsCard {
-                UsageStatisticsRow(showsAutomaticChecksNote: false)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
+            if SoftwareUpdateController.hasFeed {
+                SettingsChrome.settingsCard {
+                    UsageStatisticsRow(showsAutomaticChecksNote: false)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                }
             }
 
             if controller.helperState != .enabled {

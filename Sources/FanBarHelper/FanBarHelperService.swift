@@ -319,7 +319,43 @@ final class FanBarHelperService: NSObject, NSXPCListenerDelegate, FanBarHelperPr
     }
 
     private static func clientRequirementText() -> String? {
-        clientRequirementText(teamID: ownTeamIdentifier())
+        if let text = clientRequirementText(teamID: ownTeamIdentifier()) { return text }
+        // local ad-hoc build has no team: trust only the exact app bundle this
+        // helper ships inside, pinned by its cdhash
+        guard let app = enclosingAppSignature() else { return nil }
+        return adHocClientRequirementText(identifier: app.identifier, cdhash: app.cdhash)
+    }
+
+    static func adHocClientRequirementText(identifier: String, cdhash: Data) -> String? {
+        guard identifier == FanBarService.appBundleID, cdhash.count == 20 else { return nil }
+        let hex = cdhash.map { String(format: "%02x", $0) }.joined()
+        return "identifier \"\(FanBarService.appBundleID)\" and cdhash H\"\(hex)\""
+    }
+
+    /// Contents/Library/LaunchServices/local.fanbar.helper -> FanBar.app
+    private static func enclosingAppSignature() -> (identifier: String, cdhash: Data)? {
+        var ownCode: SecCode?
+        var ownStatic: SecStaticCode?
+        var ownPath: CFURL?
+        guard SecCodeCopySelf([], &ownCode) == errSecSuccess, let ownCode,
+              SecCodeCopyStaticCode(ownCode, [], &ownStatic) == errSecSuccess, let ownStatic,
+              SecCodeCopyPath(ownStatic, [], &ownPath) == errSecSuccess, let ownPath
+        else { return nil }
+        var appURL = (ownPath as URL).resolvingSymlinksInPath()
+        for _ in 0..<4 { appURL.deleteLastPathComponent() }
+        guard appURL.pathExtension == "app" else { return nil }
+
+        var appCode: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(appURL as CFURL, [], &appCode) == errSecSuccess, let appCode,
+              SecStaticCodeCheckValidity(appCode, SecCSFlags(rawValue: kSecCSStrictValidate), nil) == errSecSuccess
+        else { return nil }
+        var info: CFDictionary?
+        guard SecCodeCopySigningInformation(appCode, [], &info) == errSecSuccess,
+              let info = info as? [CFString: Any],
+              let identifier = info[kSecCodeInfoIdentifier] as? String,
+              let cdhash = info[kSecCodeInfoUnique] as? Data
+        else { return nil }
+        return (identifier, cdhash)
     }
 
     /// Unsigned and ad-hoc helpers have no team, and then no client is trusted.

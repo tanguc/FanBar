@@ -94,7 +94,8 @@ struct FanMenu: View {
     }
 
     private var isShowingUsagePrompt: Bool {
-        !isUsagePromptAnswered
+        SoftwareUpdateController.hasFeed
+            && !isUsagePromptAnswered
             && UsageStatistics.shared.shouldAskLegacyUser
             && !(focus?.level == .hot || controller.helperState != .enabled || isShowingModeFailureBanner)
     }

@@ -6,6 +6,8 @@ import Sparkle
 @MainActor
 final class SoftwareUpdateController {
     static let shared = SoftwareUpdateController()
+    /// false in the local fork, which ships without an update feed
+    static var hasFeed: Bool { Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil }
 
     private let updaterController: SPUStandardUpdaterController
     // Sparkle holds its delegate weakly, so the controller keeps it alive.
@@ -32,7 +34,7 @@ final class SoftwareUpdateController {
     /// or preview must not start Sparkle against the test runner's bundle.
     func start() {
         // local fork ships without SUFeedURL: never contact any update server
-        guard Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil else { return }
+        guard Self.hasFeed else { return }
         updaterController.startUpdater()
         isStarted = true
     }

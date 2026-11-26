@@ -50,6 +50,8 @@ public enum FanBarLanguage: String, CaseIterable, Identifiable, Codable, Sendabl
            stored != .system {
             return stored
         }
+        // local fork: the picker is hidden and the system locale is ignored
+        if isEnglishOnly { return .english }
 
         return systemLanguage(
             languageCode: Locale.current.languageCode?.lowercased() ?? "en",
@@ -57,6 +59,8 @@ public enum FanBarLanguage: String, CaseIterable, Identifiable, Codable, Sendabl
             prefersTraditionalScript: prefersTraditionalScript
         )
     }
+
+    public static let isEnglishOnly = true
 
     static func systemLanguage(
         languageCode: String,

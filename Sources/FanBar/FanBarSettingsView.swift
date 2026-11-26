@@ -251,12 +251,16 @@ struct FanBarSettingsView: View {
         SettingsSection(title: "FanBar") {
             launchAtLoginRow
             SettingsChrome.rowDivider
-            languageRow
-            SettingsChrome.rowDivider
+            if !FanBarLanguage.isEnglishOnly {
+                languageRow
+                SettingsChrome.rowDivider
+            }
             AppIconPickerRow()
             SettingsChrome.rowDivider
-            softwareUpdateRow
-            SettingsChrome.rowDivider
+            if SoftwareUpdateController.hasFeed {
+                softwareUpdateRow
+                SettingsChrome.rowDivider
+            }
             Link(destination: FanBarLinks.feedback) {
                 HStack {
                     SettingsRowText(title: fanBarText("邮件反馈", "Email feedback"))
@@ -268,9 +272,11 @@ struct FanBarSettingsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            SettingsChrome.rowDivider
-            UsageStatisticsRow()
-                .settingsRow()
+            if SoftwareUpdateController.hasFeed {
+                SettingsChrome.rowDivider
+                UsageStatisticsRow()
+                    .settingsRow()
+            }
         }
     }
 

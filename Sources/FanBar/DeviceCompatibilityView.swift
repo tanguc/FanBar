@@ -42,7 +42,9 @@ struct DeviceCompatibilityView: View {
                     Image(systemName: "desktopcomputer").font(.system(size: 36)).foregroundColor(.secondary)
                     Text(fanBarText("尚未检测。", "Not yet checked.")).font(.headline)
                     Button(fanBarText("开始检测", "Check now"), action: beginCompatibilityCheck).disabled(controller.isBusy)
-                    Button(fanBarText("上传诊断日志…", "Upload diagnostic logs…")) { presentation = .diagnostics }
+                    if CompatibilityServiceConfiguration.current != nil {
+                        Button(fanBarText("上传诊断日志…", "Upload diagnostic logs…")) { presentation = .diagnostics }
+                    }
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -223,11 +225,13 @@ struct DeviceCompatibilityView: View {
                     }
                     .fixedSize()
                     Spacer(minLength: 12)
-                    Button(fanBarText("上传诊断日志…", "Upload diagnostic logs…")) { presentation = .diagnostics }
-                        .disabled(controller.isBusy).fixedSize()
-                    Button(fanBarText("上传报告…", "Upload report…")) { previewReport(snapshot) }
-                        .fanBarPrimaryButton()
-                        .disabled(controller.isBusy).fixedSize()
+                    if CompatibilityServiceConfiguration.current != nil {
+                        Button(fanBarText("上传诊断日志…", "Upload diagnostic logs…")) { presentation = .diagnostics }
+                            .disabled(controller.isBusy).fixedSize()
+                        Button(fanBarText("上传报告…", "Upload report…")) { previewReport(snapshot) }
+                            .fanBarPrimaryButton()
+                            .disabled(controller.isBusy).fixedSize()
+                    }
                 }
                 .controlSize(.regular)
                 Text(fanBarText("检测在本机完成，不会自动上传设备信息。", "Checks run locally. Device information is not automatically uploaded."))

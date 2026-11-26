@@ -1,4 +1,5 @@
 import FanBarShared
+import Security
 import XCTest
 @testable import FanBarHelper
 
@@ -272,6 +273,21 @@ final class FanBarHelperServiceTests: XCTestCase {
         XCTAssertTrue(requirement.hasPrefix("anchor apple generic and "))
         XCTAssertTrue(requirement.contains("identifier \"\(FanBarService.appBundleID)\""))
         XCTAssertTrue(requirement.contains("certificate leaf[subject.OU] = \"ABCDE12345\""))
+    }
+
+    func testAdHocRequirementPinsAppIdentifierAndCdhash() throws {
+        let cdhash = Data((0..<20).map { UInt8($0) })
+        let requirement = try XCTUnwrap(
+            FanBarHelperService.adHocClientRequirementText(identifier: FanBarService.appBundleID, cdhash: cdhash))
+        XCTAssertEqual(requirement,
+            "identifier \"\(FanBarService.appBundleID)\" and cdhash H\"000102030405060708090a0b0c0d0e0f10111213\"")
+        var parsed: SecRequirement?
+        XCTAssertEqual(SecRequirementCreateWithString(requirement as CFString, [], &parsed), errSecSuccess)
+    }
+
+    func testAdHocRequirementRejectsOtherBundlesAndBadHashes() {
+        XCTAssertNil(FanBarHelperService.adHocClientRequirementText(identifier: "evil.app", cdhash: Data(count: 20)))
+        XCTAssertNil(FanBarHelperService.adHocClientRequirementText(identifier: FanBarService.appBundleID, cdhash: Data()))
     }
 
     func testBuildQueryReportsTheBuildCapturedAtLaunch() {
