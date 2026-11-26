@@ -31,6 +31,8 @@ final class SoftwareUpdateController {
     /// Only app launch starts background checks. Rendering Settings in a test
     /// or preview must not start Sparkle against the test runner's bundle.
     func start() {
+        // local fork ships without SUFeedURL: never contact any update server
+        guard Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil else { return }
         updaterController.startUpdater()
         isStarted = true
     }
@@ -72,7 +74,7 @@ final class SoftwareUpdateController {
     }
 
     func checkForUpdates() {
-        guard updaterController.updater.canCheckForUpdates else { return }
+        guard isStarted, updaterController.updater.canCheckForUpdates else { return }
         updaterController.checkForUpdates(nil)
     }
 }

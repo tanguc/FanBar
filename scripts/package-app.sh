@@ -211,6 +211,23 @@ app_build_version="$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "App/In
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${app_short_version}" "${widget_info_plist}"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${app_build_version}" "${widget_info_plist}"
 
+# The app group carries a team prefix; rewrite upstream's team to the signing
+# identity's team so a locally signed fork keeps its widget data shared
+app_entitlements="${temporary_root}/FanBar.entitlements"
+widget_entitlements="${temporary_root}/FanBarWidget.entitlements"
+cp "App/FanBar.entitlements" "${app_entitlements}"
+cp "WidgetExtension/FanBarWidget.entitlements" "${widget_entitlements}"
+if [[ "${sign_identity}" != "-" ]]; then
+    sign_team="$(security find-certificate -c "${sign_identity}" -p \
+        | openssl x509 -noout -subject -nameopt multiline \
+        | awk '/organizationalUnitName/ { print $3; exit }')"
+    if [[ -z "${sign_team}" ]]; then
+        print -u2 "Could not read the team ID of ${sign_identity}."
+        exit 1
+    fi
+    sed -i '' "s/64S5F787T9\./${sign_team}./" "${app_entitlements}" "${widget_entitlements}"
+fi
+
 # The root helper and main app must share a real Developer ID team.
 sign_arguments=(--force)
 # Hardened Runtime is required for Developer ID distribution, but an ad-hoc
@@ -256,11 +273,11 @@ codesign "${sign_arguments[@]}" --identifier "local.fanbar.helper" \
 # Signing the appex bundle also signs its main executable with these
 # entitlements, so the executable does not need a separate pass.
 codesign "${sign_arguments[@]}" \
-    --entitlements "WidgetExtension/FanBarWidget.entitlements" \
+    --entitlements "${widget_entitlements}" \
     --sign "${sign_identity}" \
     "${bundle_path}/Contents/PlugIns/FanBarWidget.appex"
 codesign "${sign_arguments[@]}" \
-    --entitlements "App/FanBar.entitlements" \
+    --entitlements "${app_entitlements}" \
     --sign "${sign_identity}" "${bundle_path}"
 codesign --verify --deep --strict --verbose=2 "${bundle_path}"
 

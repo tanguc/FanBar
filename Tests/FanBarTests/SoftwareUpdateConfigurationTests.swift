@@ -2,9 +2,8 @@ import Foundation
 import XCTest
 
 final class SoftwareUpdateConfigurationTests: XCTestCase {
-    /// Sparkle fails closed when its feed or public key is missing. Keep the
-    /// release endpoint and long-lived verification key under test.
-    func testSparkleReleaseConfiguration() throws {
+    /// local fork: no update feed, no report service, no automatic checks
+    func testForkShipsWithoutNetworkEndpoints() throws {
         let repositoryRoot = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -16,17 +15,10 @@ final class SoftwareUpdateConfigurationTests: XCTestCase {
                 as? [String: Any]
         )
 
-        XCTAssertEqual(
-            plist["SUFeedURL"] as? String,
-            "https://update.getfanbar.com/appcast.xml"
-        )
-        // Sparkle's own system profile would send far more than FanBar reports.
+        XCTAssertNil(plist["SUFeedURL"])
+        XCTAssertNil(plist["FanBarCompatibilityServiceURL"])
         XCTAssertNotEqual(plist["SUEnableSystemProfiling"] as? Bool, true)
-        XCTAssertEqual(
-            plist["SUPublicEDKey"] as? String,
-            "G4oJz01PVyR/W8H0r5mZ6AV6wlAr/ARx3YCYMwfgq60="
-        )
-        XCTAssertEqual(plist["SUEnableAutomaticChecks"] as? Bool, true)
+        XCTAssertEqual(plist["SUEnableAutomaticChecks"] as? Bool, false)
         XCTAssertEqual(plist["SUAutomaticallyUpdate"] as? Bool, false)
     }
 
