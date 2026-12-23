@@ -127,10 +127,7 @@ extension KoreanCatalog {
         "Open menu bar panel": "메뉴 막대 패널 열기",
         "Open System Settings": "시스템 설정 열기",
         "Open the FanBar GitHub repository in a browser": "브라우저에서 FanBar GitHub 저장소 열기",
-        "Free, open source, built in my spare time. I pay for the signing certificate myself. If FanBar helps, chip " +
-            "in any amount.": "여가 시간에 개발하는 무료 오픈 소스 앱입니다. 서명 인증서 비용도 직접 부담합니다. FanBar가 도움이 되었다면 원하는 금액만큼 후원해 주세요.",
         "Support": "후원",
-        "Don’t show again": "다시 표시 안 함",
         "Outline": "윤곽선",
         "Panel animation": "패널 애니메이션",
         "Performance": "성능",

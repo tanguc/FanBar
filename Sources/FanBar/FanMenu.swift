@@ -21,10 +21,6 @@ struct FanMenu: View {
 
     @AppStorage(AppIconChoice.preferenceKey)
     private var appIconRawValue = AppIconChoice.classic.rawValue
-    @AppStorage(SupportPrompt.firstUseKey)
-    private var supportPromptFirstUse = 0.0
-    @AppStorage(SupportPrompt.dismissedKey)
-    private var isSupportPromptDismissed = false
 
     /// nil until the user customizes it, which means the default set.
     @AppStorage(PanelMonitorPreferences.preferenceKey)
@@ -98,15 +94,6 @@ struct FanMenu: View {
             && !isUsagePromptAnswered
             && UsageStatistics.shared.shouldAskLegacyUser
             && !(focus?.level == .hot || controller.helperState != .enabled || isShowingModeFailureBanner)
-    }
-
-    private var isShowingSupportPrompt: Bool {
-        !isShowingUsagePrompt && SupportPrompt.shouldShow(
-            firstUse: supportPromptFirstUse,
-            dismissed: isSupportPromptDismissed,
-            now: Date(),
-            isShowingOtherNotice: focus?.level == .hot || controller.helperState != .enabled || isShowingModeFailureBanner
-        )
     }
 
     private var visibleCoolingPresets: [CoolingPresetSummary] {
@@ -264,24 +251,9 @@ struct FanMenu: View {
                 .padding(.top, 4)
             }
 
-            if isShowingSupportPrompt {
-                SupportPromptRow(
-                    onSupport: {
-                        NSWorkspace.shared.open(FanBarLinks.donation)
-                        isSupportPromptDismissed = true
-                    },
-                    onDismiss: { isSupportPromptDismissed = true }
-                )
-                .padding(.horizontal, Self.padding)
-                .padding(.top, 4)
-            }
-
             footer
         }
         .frame(width: Self.panelWidth)
-        .onAppear {
-            if supportPromptFirstUse == 0 { supportPromptFirstUse = Date().timeIntervalSince1970 }
-        }
         .onChange(of: monitorModulesRawValue) { _ in
             if let expanded = expandedResource, !monitorModules.contains(expanded) { expandedResource = nil }
         }
