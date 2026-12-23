@@ -2339,8 +2339,13 @@ final class FanController: ObservableObject {
     /// reload for every two-second sensor sample.
     private static let widgetTimelineMinimumReloadInterval: TimeInterval = 60
 
+    private static let ownsWidgetContainer = FanBarWidgetSnapshot.ownsSharedContainer(
+        teamID: OwnCodeSignature.teamIdentifier()
+    )
+
     private func publishWidgetSnapshotIfNeeded(_ snapshot: FanBarWidgetSnapshot) {
         if case .disabled = widgetSnapshotDestination { return }
+        if case .sharedContainer = widgetSnapshotDestination, !Self.ownsWidgetContainer { return }
 
         let previous = lastPublishedWidgetSnapshot
         let isAvailabilityTransition = previous?.isAvailable != snapshot.isAvailable

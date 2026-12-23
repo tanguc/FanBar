@@ -113,6 +113,12 @@ public struct FanBarWidgetSnapshot: Codable, Equatable, Sendable {
         }
     }
 
+    /// Builds without a signing team don't own the App Group container, so macOS
+    /// asks for access to other apps' data at every launch.
+    public static func ownsSharedContainer(teamID: String?) -> Bool {
+        teamID?.isEmpty == false
+    }
+
     /// Resolves the shared snapshot file location inside the App Group container.
     ///
     /// - Parameter containerDirectory: Overrides the App Group container

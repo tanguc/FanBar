@@ -90,4 +90,10 @@ final class FanBarWidgetSnapshotTests: XCTestCase {
         let snapshot = try JSONDecoder().decode(FanBarWidgetSnapshot.self, from: Data(json.utf8))
         XCTAssertEqual(snapshot.language, .english)
     }
+
+    func testOnlyTeamSignedBuildsOwnTheSharedContainer() {
+        XCTAssertFalse(FanBarWidgetSnapshot.ownsSharedContainer(teamID: nil))
+        XCTAssertFalse(FanBarWidgetSnapshot.ownsSharedContainer(teamID: ""))
+        XCTAssertTrue(FanBarWidgetSnapshot.ownsSharedContainer(teamID: "64S5F787T9"))
+    }
 }
